@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Index of ftp://{{ request.host }}</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Courier New', Courier, monospace;
+            background: #ffffff;
+            color: #000000;
+            font-size: 14px;
+            line-height: 1.4;
+            padding: 20px;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        .ascii-art {
+            white-space: pre;
+            font-size: 11px;
+            line-height: 1.1;
+            color: #000;
+            margin: 10px 0;
+            text-align: center;
+            font-family: 'Courier New', Courier, monospace;
+            font-weight: bold;
+        }
+
+        .welcome-section {
+            text-align: center;
+            margin: 20px 0;
+        }
+
+        .welcome-title {
+            font-size: 18px;
+            font-weight: bold;
+            margin: 15px 0;
+        }
+
+        .welcome-url {
+            font-size: 16px;
+            margin: 10px 0;
+        }
+
+        .info-box {
+            text-align: center;
+            margin: 20px auto;
+            max-width: 700px;
+            font-size: 13px;
+        }
+
+        .info-box .line {
+            margin: 3px 0;
+        }
+
+        .separator {
+            text-align: center;
+            margin: 20px 0;
+            color: #333;
+        }
+
+        .breadcrumb {
+            margin: 20px 0;
+            font-size: 13px;
+        }
+
+        .breadcrumb a {
+            color: #0000cc;
+            text-decoration: none;
+        }
+
+        .breadcrumb a:hover {
+            text-decoration: underline;
+        }
+
+        .file-list {
+            margin: 20px 0;
+            border-collapse: collapse;
+            width: 100%;
+        }
+
+        .file-item {
+            display: flex;
+            align-items: center;
+            padding: 6px 10px;
+            border-bottom: 1px dotted #ccc;
+            font-size: 14px;
+        }
+
+        .file-item:last-child {
+            border-bottom: none;
+        }
+
+        .file-item:hover {
+            background: #f0f0f0;
+        }
+
+        .file-icon {
+            width: 30px;
+            font-size: 18px;
+            text-align: center;
+        }
+
+        .file-name {
+            flex: 1;
+        }
+
+        .file-name a {
+            color: #0000cc;
+            text-decoration: none;
+        }
+
+        .file-name a:hover {
+            text-decoration: underline;
+        }
+
+        .file-name.dir a {
+            font-weight: bold;
+        }
+
+        .file-size {
+            width: 120px;
+            text-align: right;
+            font-size: 13px;
+            color: #666;
+        }
+
+        .file-actions {
+            width: 100px;
+            text-align: right;
+        }
+
+        .btn-retro {
+            background: #c0c0c0;
+            border: 2px outset #ffffff;
+            color: #000;
+            padding: 4px 12px;
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 12px;
+            cursor: pointer;
+            margin: 0 2px;
+        }
+
+        .btn-retro:active {
+            border: 2px inset #808080;
+        }
+
+        .toolbar {
+            margin: 20px 0;
+            padding: 15px;
+            background: #f5f5f5;
+            border: 1px solid #ccc;
+        }
+
+        .toolbar form {
+            display: inline-block;
+            margin: 5px 10px 5px 0;
+        }
+
+        .toolbar input[type="file"] {
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 12px;
+        }
+
+        .toolbar input[type="text"] {
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 12px;
+            padding: 4px 8px;
+            border: 2px inset #c0c0c0;
+            width: 200px;
+        }
+
+        .alert {
+            padding: 10px 15px;
+            margin: 15px 0;
+            border: 2px solid;
+        }
+
+        .alert-success {
+            background: #c0ffc0;
+            border-color: #00c000;
+            color: #000;
+        }
+
+        .alert-error {
+            background: #ffc0c0;
+            border-color: #c00000;
+            color: #000;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px;
+            color: #666;
+            font-style: italic;
+        }
+
+        .footer {
+            text-align: center;
+            margin: 30px 0;
+            font-size: 12px;
+            color: #666;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+        }
+
+        .modal.active {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-content {
+            background: #c0c0c0;
+            border: 2px outset #ffffff;
+            padding: 20px;
+            min-width: 400px;
+            box-shadow: 4px 4px 0 #000;
+        }
+
+        .modal-header {
+            font-size: 16px;
+            font-weight: bold;
+            margin-bottom: 15px;
+            border-bottom: 1px solid #808080;
+            padding-bottom: 10px;
+        }
+
+        .modal-actions {
+            text-align: right;
+            margin-top: 15px;
+        }
+
+        .timestamp {
+            text-align: center;
+            font-size: 12px;
+            color: #666;
+            margin: 10px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- ASCII Art 装饰 -->
+        <div class="ascii-art">   .-.     .-.     .-.     .-.     .-.     .-.     .-.
+_.'   `._.'   `._.'   `._.'   `._.'   `._.'   `._.'   `._</div>
+
+        <div class="welcome-section">
+            <div class="welcome-title">Welcome to FTP Server</div>
+            <div class="welcome-url">at 💾 ftp://{{ request.host }}</div>
+        </div>
+
+        <div class="ascii-art">   .-.     .-.     .-.     .-.     .-.     .-.     .-.
+_.'   `._.'   `._.'   `._.'   `._.'   `._.'   `._.'   `._</div>
+
+        <div class="info-box">
+            <div class="line">***                                                   ***</div>
+            <div class="line">***        This is a real FTP server with Web UI      ***</div>
+            <div class="line">***                                                   ***</div>
+            <div class="line">***                ftp://{{ request.host }}                ***</div>
+            <div class="line">***                                                   ***</div>
+            <div class="line">***         You can browse, upload and download        ***</div>
+            <div class="line">***                  files from here                   ***</div>
+            <div class="line">***                                                   ***</div>
+        </div>
+
+        <div class="separator">---</div>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ 'success' if category == 'success' else 'error' }}">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <div class="breadcrumb">
+            Index of <a href="/?path=">/</a>
+            {% if current_path != '/' %}
+                {% set path_parts = current_path.strip('/').split('/') %}
+                {% for part in path_parts %}
+                    {% set subpath = '/'.join(path_parts[:loop.index]) %}
+                    / <a href="/?path={{ subpath }}">{{ part }}</a>
+                {% endfor %}
+            {% endif %}
+        </div>
+
+        <div class="separator">---</div>
+
+        <div class="toolbar">
+            <form action="/upload" method="post" enctype="multipart/form-data">
+                <input type="hidden" name="path" value="{{ current_path }}">
+                <input type="file" name="file">
+                <button type="submit" class="btn-retro">[ Upload ]</button>
+            </form>
+            <button onclick="showMkdirModal()" class="btn-retro">[ New Folder ]</button>
+        </div>
+
+        <div class="file-list">
+            {% if parent_path is not none %}
+                <div class="file-item">
+                    <div class="file-icon">📁</div>
+                    <div class="file-name dir">
+                        <a href="/?path={{ parent_path }}">../</a>
+                    </div>
+                    <div class="file-size">-</div>
+                    <div class="file-actions"></div>
+                </div>
+            {% endif %}
+
+            {% if files %}
+                {% for file in files %}
+                    <div class="file-item">
+                        <div class="file-icon">
+                            {{ '📁' if file.is_dir else '📄' }}
+                        </div>
+                        <div class="file-name {{ 'dir' if file.is_dir else '' }}">
+                            {% if file.is_dir %}
+                                <a href="/?path={{ file.path }}">{{ file.name }}/</a>
+                            {% else %}
+                                <a href="/download/{{ file.path }}">{{ file.name }}</a>
+                            {% endif %}
+                        </div>
+                        <div class="file-size">
+                            {{ '-' if file.is_dir else (file.size | format_size) }}
+                        </div>
+                        <div class="file-actions">
+                            <form action="/delete" method="post" style="display: inline;" onsubmit="return confirm('Delete this item?');">
+                                <input type="hidden" name="path" value="{{ file.path }}">
+                                <button type="submit" class="btn-retro">[ Delete ]</button>
+                            </form>
+                        </div>
+                    </div>
+                {% endfor %}
+            {% else %}
+                <div class="empty-state">
+                    ( This folder is empty )
+                </div>
+            {% endif %}
+        </div>
+
+        <div class="separator">---</div>
+
+        <div class="timestamp">
+            Last updated: <span id="lastUpdated"></span> GMT
+        </div>
+
+        <div class="footer">
+            Powered by Python Flask | FTP Web Server
+        </div>
+    </div>
+
+    <!-- 新建文件夹模态框 -->
+    <div id="mkdirModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">Create New Folder</div>
+            <form action="/mkdir" method="post">
+                <input type="hidden" name="path" value="{{ current_path }}">
+                <div style="margin: 15px 0;">
+                    <label>Folder name: </label>
+                    <input type="text" name="name" placeholder="Enter folder name" required autofocus>
+                </div>
+                <div class="modal-actions">
+                    <button type="button" onclick="hideMkdirModal()" class="btn-retro">[ Cancel ]</button>
+                    <button type="submit" class="btn-retro">[ Create ]</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        function showMkdirModal() {
+            document.getElementById('mkdirModal').classList.add('active');
+        }
+
+        function hideMkdirModal() {
+            document.getElementById('mkdirModal').classList.remove('active');
+        }
+
+        // 点击模态框外部关闭
+        document.getElementById('mkdirModal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                hideMkdirModal();
+            }
+        });
+
+        // ESC 键关闭模态框
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') {
+                hideMkdirModal();
+            }
+        });
+
+        // 更新时间戳
+        function updateTimestamp() {
+            const now = new Date();
+            const options = { weekday: 'long', year: 'numeric', month: 'short', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false };
+            const timestamp = now.toLocaleDateString('en-US', options).replace(/(\d+)(\/|,)/g, function(match, p1, p2) {
+                return p2 === ',' ? p1 : p1.padStart(2, '0');
+            }).replace(/-/g, '-');
+            document.getElementById('lastUpdated').textContent = now.toLocaleString('en-US', {
+                weekday: 'long',
+                day: '2-digit',
+                month: 'short',
+                year: 'numeric',
+                hour: '2-digit',
+                minute: '2-digit',
+                second: '2-digit',
+                hour12: false
+            }).replace(',', '').replace(/\//g, '-');
+        }
+
+        updateTimestamp();
+    </script>
+</body>
+</html>

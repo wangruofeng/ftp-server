@@ -1,0 +1,2 @@
+pyftpdlib>=1.5.9
+flask>=3.0.0
