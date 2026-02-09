@@ -24,6 +24,9 @@ ftp_root/
 *~
 .DS_Store
 
+# .claude
+.claude/
+
 # Logs
 *.log
 
