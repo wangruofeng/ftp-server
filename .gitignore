@@ -4,8 +4,3 @@ __pycache__/
 .venv/
 venv/
 .env
-# 测试文件
-*.mid
-localfile*.txt
-test*.txt
-*.tmp
