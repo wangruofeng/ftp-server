@@ -1,14 +1,37 @@
+<div align="center">
+
 # FTP Server 项目
 
-提供 **FTP 协议服务** 与 **Web 文件管理界面** 的 Python 项目，支持浏览器浏览/上传/下载、命令行 FTP 客户端与经典 FTP 服务两种方式。
+**提供 FTP 协议服务与 Web 文件管理界面的 Python 项目**
 
-## 功能概览
+[![Python](https://img.shields.io/badge/Python-3.7%2B-blue)](https://www.python.org/)
+[![Flask](https://img.shields.io/badge/Flask-3.0%2B-green)](https://flask.palletsprojects.com/)
+[![License](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
-| 模块 | 说明 |
-|------|------|
-| **Web 界面** (`web_server.py`) | 浏览器访问，目录浏览、上传、下载、新建文件夹、删除，风格类似传统 FTP 索引页 |
-| **FTP 服务** (`ftp_server.py`) | 基于 pyftpdlib 的标准 FTP 服务，支持匿名/用户名密码 |
-| **命令行客户端** (`ftp_cli.py`) | 连接 FTP 或配合 Web 后端使用，支持 ls / mkdir / rm / upload / download 等 |
+支持浏览器浏览/上传/下载、命令行 FTP 客户端与经典 FTP 服务
+
+[功能特性](#功能特性) • [快速开始](#快速开始) • [文档](#更多文档) • [贡献指南](#贡献指南)
+
+</div>
+
+## 功能特性
+
+### 🌐 Web 界面 (`web_server.py`)
+- 📁 **目录浏览** - 类似传统 FTP 索引页的简洁界面
+- ⬆️ **文件上传** - 支持拖拽上传，单文件最大 100MB
+- ⬇️ **文件下载** - 一键下载任意文件
+- 📂 **文件夹管理** - 新建文件夹、删除文件/文件夹
+- 🔒 **安全防护** - 路径穿越防护、文件名安全过滤
+- 🚫 **禁用缓存** - 确保文件列表实时更新
+
+### 📡 FTP 服务 (`ftp_server.py`)
+- 🔐 **多种认证方式** - 支持匿名登录和用户名密码认证
+- 📤 **文件传输** - 标准的 FTP 协议支持
+- ⚙️ **灵活配置** - 自定义端口、根目录、用户权限
+
+### 💻 命令行客户端 (`ftp_cli.py`)
+- 🎯 **简单易用** - 交互式命令行操作
+- 📋 **完整功能** - ls、mkdir、rm、upload、download、rename、pwd、cd
 
 ## 项目结构
 
@@ -123,3 +146,42 @@ python web_server.py --port 5001 --root /path/to/share --debug
 
 - [Web API 说明](docs/API.md)
 - [架构说明](docs/ARCHITECTURE.md)
+
+## 演示截图
+
+### Web 界面
+
+启动服务后，浏览器访问 `http://localhost:5000` 即可看到类似传统 FTP 站点的文件索引页面：
+
+- 📂 清晰的目录结构展示
+- 📊 文件大小和修改时间显示
+- ⬆️ 拖拽上传文件
+- 🗑️ 安全的文件删除确认
+
+## 贡献指南
+
+欢迎提交 Issue 和 Pull Request！
+
+1. Fork 本仓库
+2. 创建特性分支 (`git checkout -b feature/AmazingFeature`)
+3. 提交更改 (`git commit -m 'Add some AmazingFeature'`)
+4. 推送到分支 (`git push origin feature/AmazingFeature`)
+5. 提交 Pull Request
+
+## 许可证
+
+本项目采用 MIT 许可证 - 详见 [LICENSE](LICENSE) 文件
+
+## 联系方式
+
+如有问题或建议，欢迎提交 [Issue](https://github.com/yourusername/ftp-server/issues)
+
+---
+
+<div align="center">
+
+**如果这个项目对你有帮助，请给一个 ⭐️ Star！**
+
+Made with ❤️ by Python & Flask
+
+</div>
