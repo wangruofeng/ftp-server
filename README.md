@@ -174,7 +174,7 @@ python web_server.py --port 5001 --root /path/to/share --debug
 
 ## 联系方式
 
-如有问题或建议，欢迎提交 [Issue](https://github.com/yourusername/ftp-server/issues)
+如有问题或建议，欢迎提交 [Issue](https://github.com/wangruofeng/ftp-server/issues)
 
 ---
 
