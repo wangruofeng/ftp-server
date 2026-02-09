@@ -25,8 +25,15 @@
 
 - **表单**：
   - `path`：上传到的目录相对路径
-  - `file`：上传的文件（multipart）
-- **成功**：重定向回当前目录并 flash 成功消息；失败则 flash 错误信息并重定向回当前目录。
+  - `file`：上传的文件（支持多个文件，multipart）
+- **行为**：
+  - 支持单文件或批量文件上传
+  - 每个文件名都经过 `secure_filename()` 安全过滤
+  - 单个文件最大 100MB（通过 `MAX_CONTENT_LENGTH` 配置）
+- **响应**：
+  - 成功：重定向回当前目录并显示成功消息（包含成功上传的文件数量）
+  - 部分失败：显示成功和失败的文件数量及错误详情
+  - 失败：显示错误信息并重定向回当前目录
 
 ### 下载 GET /download/\<path:filepath\>
 
@@ -74,4 +81,35 @@
 ## 路径与安全
 
 - 所有涉及路径的接口均通过 `FTPStorage.resolve_path()` 解析，限制在配置的 `--root` 根目录内，防止路径穿越。
-- 上传文件名经 `werkzeug.secure_filename()` 处理，避免恶意文件名。
+- 上传文件名经 `werkzeug.utils.secure_filename()` 处理，避免恶意文件名。
+- 使用 Flask 的 `secret_key` 进行会话加密（生产环境请修改默认密钥）。
+- 所有页面响应都禁用缓存，确保敏感信息不被浏览器缓存。
+
+## Flash 消息类型
+
+Web 界面使用 Flask Flash 消息系统向用户反馈操作结果：
+
+- **success** - 操作成功（绿色提示）
+- **error** - 操作失败（红色提示）
+
+消息在页面顶部显示，自动消失或可手动关闭。
+
+## 配置参数
+
+### Flask 配置
+
+```python
+app.secret_key = 'your-secret-key-change-this'  # 生产环境请修改
+app.config['MAX_CONTENT_LENGTH'] = 100 * 1024 * 1024  # 100MB 上传限制
+```
+
+### 命令行参数
+
+```bash
+python web_server.py --host 0.0.0.0 --port 5000 --root ./ftp_root --debug
+```
+
+- `--host`：监听地址（默认 0.0.0.0）
+- `--port`：Web 服务端口（默认 5000）
+- `--root`：文件根目录（默认 ./ftp_root）
+- `--debug`：启用调试模式，支持代码和模板自动重载

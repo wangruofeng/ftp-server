@@ -18,11 +18,12 @@
 
 ### 🌐 Web 界面 (`web_server.py`)
 - 📁 **目录浏览** - 类似传统 FTP 索引页的简洁界面
-- ⬆️ **文件上传** - 支持拖拽上传，单文件最大 100MB
+- ⬆️ **多文件上传** - 支持批量拖拽上传，单文件最大 100MB
 - ⬇️ **文件下载** - 一键下载任意文件
 - 📂 **文件夹管理** - 新建文件夹、删除文件/文件夹
 - 🔒 **安全防护** - 路径穿越防护、文件名安全过滤
 - 🚫 **禁用缓存** - 确保文件列表实时更新
+- 🎨 **自定义界面** - 带有动态信息框和网站图标
 
 ### 📡 FTP 服务 (`ftp_server.py`)
 - 🔐 **多种认证方式** - 支持匿名登录和用户名密码认证
@@ -40,12 +41,15 @@ ftp-server/
 ├── web_server.py      # Flask Web 文件管理服务（推荐日常使用）
 ├── ftp_server.py      # 标准 FTP 协议服务（pyftpdlib）
 ├── ftp_cli.py         # FTP 命令行客户端
+├── start_server.sh    # 优化的服务器启动脚本（自动查找可用端口）
 ├── requirements.txt   # Python 依赖
 ├── ftp_root/          # 默认文件根目录（自动创建）
 ├── templates/         # Web 界面模板
 │   ├── index.html
 │   ├── mkdir.html
 │   └── delete_confirm.html
+├── static/            # 静态资源
+│   └── favicon.ico    # 网站图标
 └── docs/              # 项目文档
     ├── API.md
     └── ARCHITECTURE.md
@@ -64,13 +68,29 @@ pip install -r requirements.txt
 
 ### 2. 启动 Web 界面（推荐）
 
+**方式一：使用启动脚本（推荐）**
+
+```bash
+chmod +x start_server.sh
+./start_server.sh
+```
+
+启动脚本会：
+- ✅ 自动检测并停止已运行的服务进程
+- 🔍 自动查找可用端口（默认 8000，被占用则自动递增）
+- 🎨 彩色输出日志信息
+- 🚀 优化的进程管理
+
+**方式二：直接启动**
+
 ```bash
 python web_server.py --port 5001
 ```
 
-浏览器访问：**http://127.0.0.1:5001**
+浏览器访问：**http://127.0.0.1:5001**（或脚本显示的端口）
 
 - 支持：浏览目录、上传文件、下载文件、新建文件夹、删除文件/文件夹
+- 支持多文件同时上传
 - 开发时加 `--debug` 可自动重载模板：`python web_server.py --port 5001 --debug`
 
 ### 3. 启动经典 FTP 服务（可选）
@@ -150,6 +170,8 @@ python web_server.py --port 5001 --root /path/to/share --debug
 ## 演示截图
 
 ### Web 界面
+
+![项目预览图](screenshots/preview.webp)
 
 启动服务后，浏览器访问 `http://localhost:5000` 即可看到类似传统 FTP 站点的文件索引页面：
 
