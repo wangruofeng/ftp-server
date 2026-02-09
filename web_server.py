@@ -184,17 +184,32 @@ def upload():
         flash('没有选择文件', 'error')
         return redirect(url_for('index', path=path))
 
-    file = request.files['file']
-    if file.filename == '':
+    files = request.files.getlist('file')
+    if not files or files[0].filename == '':
         flash('没有选择文件', 'error')
         return redirect(url_for('index', path=path))
 
+    success_count = 0
+    error_count = 0
+    errors = []
+
     try:
         full_path = storage.resolve_path(path)
-        filename = secure_filename(file.filename)
-        file_path = os.path.join(full_path, filename)
-        file.save(file_path)
-        flash(f'文件 "{filename}" 上传成功！', 'success')
+        for file in files:
+            if file.filename:
+                try:
+                    filename = secure_filename(file.filename)
+                    file_path = os.path.join(full_path, filename)
+                    file.save(file_path)
+                    success_count += 1
+                except Exception as e:
+                    error_count += 1
+                    errors.append(f'{file.filename}: {str(e)}')
+
+        if success_count > 0:
+            flash(f'成功上传 {success_count} 个文件！', 'success')
+        if error_count > 0:
+            flash(f'{error_count} 个文件上传失败: {"; ".join(errors)}', 'error')
     except Exception as e:
         flash(f'上传失败: {str(e)}', 'error')
 

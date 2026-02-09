@@ -13,6 +13,8 @@
 
         html, body {
             height: 100%;
+            width: 100%;
+            overflow-x: hidden;
         }
 
         body {
@@ -24,8 +26,9 @@
             display: flex;
             flex-direction: column;
             justify-content: center;
-            align-items: flex-start;
+            align-items: center;
             min-height: 100vh;
+            width: 100%;
         }
 
         .main-container {
@@ -34,6 +37,7 @@
             padding: 20px;
             box-sizing: border-box;
             overflow-x: auto;
+            text-align: left;
         }
 
         pre {
@@ -137,16 +141,62 @@ _.'   &#96;._.'   &#96;._.'   &#96;._.'   &#96;._.'   &#96;._.'   &#96;._.'   &#
     {% endwith %}
 
     <div style="max-width: 900px; margin: 20px auto; padding: 0 20px; font-family: 'Courier New', Courier, monospace; font-size: 14px;">
-        <form action="/upload" method="post" enctype="multipart/form-data" style="display: inline;">
+        <form id="uploadForm" action="/upload" method="post" enctype="multipart/form-data" style="display: inline;">
             <input type="hidden" name="path" value="{{ current_path }}">
-            <input type="file" name="file" style="font-family: 'Courier New', Courier, monospace; font-size: 14px;">
+            <input type="file" id="fileInput" name="file" multiple style="font-family: 'Courier New', Courier, monospace; font-size: 14px;">
             <button type="submit" style="font-family: 'Courier New', Courier, monospace; font-size: 14px; padding: 5px 10px; background: #fff; border: 1px solid #000; cursor: pointer;">[ Upload ]</button>
         </form>
         <a href="/mkdir?path={{ current_path }}" style="color: #0000cc; text-decoration: none; margin-left: 20px;">[ New Folder ]</a>
     </div>
 
     <script>
-        // 时间戳现在由后端生成，无需前端处理
+        // 当前路径下的文件列表（从后端渲染的数据中提取）
+        const existingFiles = [
+            {% for file in files %}
+                {% if not file.is_dir %}"{{ file.name }}",{% endif %}
+            {% endfor %}
+        ];
+
+        // 表单提交前检查重复文件
+        document.getElementById('uploadForm').addEventListener('submit', async function(e) {
+            const fileInput = document.getElementById('fileInput');
+            const files = fileInput.files;
+
+            if (files.length === 0) {
+                e.preventDefault();
+                alert('请选择要上传的文件');
+                return false;
+            }
+
+            // 检查是否有重复文件名
+            const duplicateFiles = [];
+            const uploadFilenames = Array.from(files).map(f => f.name);
+
+            for (const filename of uploadFilenames) {
+                if (existingFiles.includes(filename)) {
+                    duplicateFiles.push(filename);
+                }
+            }
+
+            // 如果有重复文件，弹出确认对话框
+            if (duplicateFiles.length > 0) {
+                e.preventDefault();
+
+                let message = '以下文件已存在，是否覆盖？\n\n';
+                duplicateFiles.forEach(name => {
+                    message += '• ' + name + '\n';
+                });
+                message += '\n点击"确定"覆盖，点击"取消"取消上传。';
+
+                const confirmed = confirm(message);
+                if (!confirmed) {
+                    return false;
+                }
+
+                // 用户确认后，手动提交表单
+                this.submit();
+            }
+        });
     </script>
     </div>
 </body>
