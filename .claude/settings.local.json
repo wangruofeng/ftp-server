@@ -3,7 +3,10 @@
     "allow": [
       "Bash(python:*)",
       "Bash(chmod:*)",
-      "Bash(pkill:*)"
+      "Bash(pkill:*)",
+      "Bash(while IFS= read -r line)",
+      "Bash(done:*)",
+      "Bash(open:*)"
     ]
   }
 }

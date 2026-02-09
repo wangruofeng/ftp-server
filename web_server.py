@@ -6,6 +6,7 @@ FTP Web 界面服务器
 
 import os
 import argparse
+from datetime import datetime
 from flask import Flask, render_template, request, send_file, redirect, url_for, flash, jsonify
 from werkzeug.utils import secure_filename
 
@@ -51,11 +52,15 @@ class FTPStorage:
             rel_path = self.get_relative_path(item_path)
             is_dir = os.path.isdir(item_path)
             size = 0 if is_dir else os.path.getsize(item_path)
+            # 获取修改时间
+            mtime = os.path.getmtime(item_path)
+            modified_time = datetime.fromtimestamp(mtime)
             items.append({
                 'name': item,
                 'path': rel_path,
                 'is_dir': is_dir,
                 'size': size,
+                'modified': modified_time,
             })
         # 目录排在前面，然后按名称排序
         items.sort(key=lambda x: (not x['is_dir'], x['name'].lower()))
@@ -81,16 +86,58 @@ class FTPStorage:
 
     def get_parent_path(self, path):
         """获取父目录路径"""
-        if not path:
+        if not path or path == '/':
             return None
         parts = path.rstrip('/').split('/')
-        if len(parts) <= 1:
-            return None
-        return '/'.join(parts[:-1])
+        if len(parts) == 1:
+            # 单级子目录，返回空字符串表示根目录
+            return ''
+        if len(parts) > 1:
+            return '/'.join(parts[:-1])
+        return None
 
 
 # 全局存储实例
 storage = None
+
+
+def generate_info_box(host):
+    """生成对齐的星号信息框"""
+    from datetime import datetime
+
+    total_width = 73
+    prefix = "*** "
+    suffix = " ***"
+    content_width = total_width - len(prefix) - len(suffix)
+
+    # 生成时间戳
+    now = datetime.now()
+    days = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday']
+    months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
+    timestamp = f"{days[now.weekday()]}, {now.day:02d}-{months[now.month-1]}-{now.year} {now.hour:02d}:{now.minute:02d}:{now.second:02d} GMT"
+
+    lines = [
+        "         This is a real FTP server with Web UI",
+        "                                                                  ",
+        f"                 ftp://{host}",
+        "                                                                  ",
+        "          You can browse, upload and download",
+        "                   files from here",
+        "                                                                  ",
+        "          Powered by Python Flask | FTP Server",
+        "                                                                  ",
+        "                   Last updated:",
+        f"          {timestamp}",
+        "                                                                  ",
+    ]
+
+    box_lines = []
+    for line in lines:
+        padded = line[:content_width].ljust(content_width)
+        box_lines.append(prefix + padded + suffix)
+
+    border = '*' * total_width
+    return '\n'.join([border] + box_lines + [border])
 
 
 @app.route('/')
@@ -102,17 +149,31 @@ def index():
     try:
         files = storage.list_files(path)
         parent_path = storage.get_parent_path(path)
+        info_box = generate_info_box(request.host)
 
-        return render_template('index.html',
-                             files=files,
-                             current_path=current_path,
-                             parent_path=parent_path)
+        response = render_template('index.html',
+                                   files=files,
+                                   current_path=current_path,
+                                   parent_path=parent_path,
+                                   info_box=info_box)
+        # 禁用缓存
+        response = app.make_response(response)
+        response.headers['Cache-Control'] = 'no-store, no-cache, must-revalidate, max-age=0'
+        response.headers['Pragma'] = 'no-cache'
+        response.headers['Expires'] = '0'
+        return response
     except Exception as e:
         flash(f'错误: {str(e)}', 'error')
-        return render_template('index.html',
-                             files=[],
-                             current_path=current_path,
-                             parent_path=None)
+        response = render_template('index.html',
+                                   files=[],
+                                   current_path=current_path,
+                                   parent_path=None,
+                                   info_box=generate_info_box(request.host))
+        response = app.make_response(response)
+        response.headers['Cache-Control'] = 'no-store, no-cache, must-revalidate, max-age=0'
+        response.headers['Pragma'] = 'no-cache'
+        response.headers['Expires'] = '0'
+        return response
 
 
 @app.route('/upload', methods=['POST'])
@@ -153,23 +214,46 @@ def download(filepath):
         return redirect(url_for('index'))
 
 
-@app.route('/mkdir', methods=['POST'])
+@app.route('/mkdir', methods=['GET', 'POST'])
 def mkdir():
     """创建目录"""
-    path = request.form.get('path', '')
+    path = request.args.get('path', '') or request.form.get('path', '')
+
+    if request.method == 'GET':
+        return render_template('mkdir.html', current_path=path)
+
     name = request.form.get('name', '').strip()
 
     if not name:
         flash('目录名不能为空', 'error')
-        return redirect(url_for('index', path=path))
+        return render_template('mkdir.html', current_path=path)
 
     try:
         storage.create_directory(path, name)
         flash(f'目录 "{name}" 创建成功！', 'success')
+        return redirect(url_for('index', path=path))
     except Exception as e:
         flash(f'创建失败: {str(e)}', 'error')
+        return render_template('mkdir.html', current_path=path)
 
-    return redirect(url_for('index', path=path))
+
+@app.route('/delete_confirm')
+def delete_confirm():
+    """删除确认页面"""
+    path = request.args.get('path', '')
+
+    if not path:
+        flash('路径不能为空', 'error')
+        return redirect(url_for('index'))
+
+    # 获取文件/文件夹名称
+    item_name = path.split('/')[-1]
+    parent_path = storage.get_parent_path(path)
+
+    return render_template('delete_confirm.html',
+                         item_name=item_name,
+                         item_path=path,
+                         parent_path=parent_path or '')
 
 
 @app.route('/delete', methods=['POST'])
@@ -219,6 +303,13 @@ def format_size(size):
     return f"{size:.1f} TB"
 
 
+def format_datetime(dt):
+    """格式化日期时间为 FTP 格式"""
+    months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
+              'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
+    return f"{dt.day:02d}-{months[dt.month-1]}-{dt.year} {dt.hour:02d}:{dt.minute:02d}"
+
+
 def main():
     global storage
 
@@ -254,6 +345,7 @@ def main():
 
     # 添加模板过滤器和扩展
     app.jinja_env.filters['format_size'] = format_size
+    app.jinja_env.filters['format_datetime'] = format_datetime
     # 启用 enumerate 扩展
     app.jinja_env.add_extension('jinja2.ext.loopcontrols')
 
